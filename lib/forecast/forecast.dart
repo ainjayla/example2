@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
+import 'package:intl/intl.dart';
 
 class Forecast extends StatefulWidget {
   const Forecast({super.key});
@@ -75,9 +76,39 @@ class _ForecastState extends State<Forecast> {
                 }
                 final items = snapshot.data as List<dynamic>;
                 return ListView.builder(
+                  itemCount: items.length,
                   itemBuilder: (context, index) {
                     final item = items[index];
-                    return ListTile(leading: Text('${index + 1}'));
+                    final time = DateFormat(
+                      'dd.MM.yyyy HH:mm:ss',
+                    ).format(DateTime.parse(item['time']).toLocal());
+                    final details = item['data']['instant']['details'];
+                    final temperature = details['air_temperature'];
+                    final humidity = details['relative_humidity'];
+                    final pressure = details['air_pressure_at_sea_level'];
+                    final wind = details['wind_speed'];
+                    String next = '';
+                    if (item['data']['next_1_hours'] != null) {
+                      next =
+                          item['data']['next_1_hours']['summary']['symbol_code'] ??
+                          '';
+                    }
+                    return ListTile(
+                      leading: Text('${index + 1}'),
+                      title: Text(
+                        time,
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      subtitle: Text(
+                        'Temperature: $temperature °C\n'
+                        'Humidity: $humidity %\n'
+                        'Pressure: $pressure hPa\n'
+                        'Wind speed: $wind m/s',
+                      ),
+                      trailing: next != ''
+                          ? Image.asset('assets/$next.png')
+                          : null,
+                    );
                   },
                 );
               },
