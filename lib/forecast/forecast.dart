@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:example/favorites/favorites.dart';
+import 'package:example/forecast/details.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
@@ -57,11 +59,24 @@ class _ForecastState extends State<Forecast> {
   }
 
   @override
-  Widget build(Object context) {
+  Widget build(BuildContext context) {
     return _loading
         ? Center(child: CircularProgressIndicator())
         : Scaffold(
-            appBar: AppBar(title: Text('Weather Forecast')),
+            appBar: AppBar(
+              title: Text('Weather Forecast'),
+              actions: [
+                IconButton(
+                  icon: Icon(Icons.star),
+                  onPressed: () async {
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => Favorites()),
+                    );
+                  },
+                ),
+              ],
+            ),
             body: FutureBuilder(
               future: getTimeseries(
                 _location!.latitude.toString(),
@@ -108,6 +123,12 @@ class _ForecastState extends State<Forecast> {
                       trailing: next != ''
                           ? Image.asset('assets/$next.png')
                           : null,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => Details(data: item),
+                        ),
+                      ),
                     );
                   },
                 );
